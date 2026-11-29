@@ -104,6 +104,20 @@ class _CompareFlowState extends State<CompareFlow> {
 
   @override
   Widget build(BuildContext context) {
+    if (fixed == null) {
+      return PickPersonPage(
+        api: widget.api,
+        t: widget.t,
+        locale: widget.locale,
+        title: t('choosePerson1'),
+        action: t('next'),
+        side: PersonSide.compareFirst,
+        onConfirm: (person) async {
+          if (!mounted) return;
+          setState(() => fixed = person);
+        },
+      );
+    }
     final q = search.toLowerCase();
     final shown = people
         .where((p) => p['id'] != fixed?['id'])

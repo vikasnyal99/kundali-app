@@ -203,10 +203,8 @@ void main() {
       final backend = await launch(tester);
       await tester.tap(find.text('Compare\nCandidates'));
       await tester.pumpAndSettle();
-      expect(actionOf(tester, 'Compare Selected (0)'), isNull);
-
-      await tester.tap(find.text('Choose Person 1'));
-      await tester.pumpAndSettle();
+      expect(find.text('Choose Person 1'), findsOneWidget);
+      expect(find.text('(Usually the Groom)'), findsNothing);
       await pick(tester, 'Asha', 'Next');
       expect(find.text('Person 1 (Fixed)'), findsOneWidget);
       // Person 1 is never offered as a candidate.

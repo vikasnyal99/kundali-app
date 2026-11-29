@@ -641,9 +641,28 @@ class _PickPersonPageState extends State<PickPersonPage> {
     ),
   );
 
+  Map? get chosenPerson {
+    for (final person in people) {
+      if (person['id'] == chosen) return person;
+    }
+    return null;
+  }
+
   Widget header() => Row(
     children: [
-      Art(gold ? 'crest_bride' : 'crest_groom', width: 112, height: 112),
+      Art(
+        chosenPerson?['gender'] == 'female' ||
+                chosenPerson?['avatar']?.toString().startsWith('female_') == true
+            ? 'crest_bride'
+            : chosenPerson?['gender'] == 'male' ||
+                  chosenPerson?['avatar']?.toString().startsWith('male_') == true
+            ? 'crest_groom'
+            : gold
+            ? 'crest_bride'
+            : 'crest_groom',
+        width: 112,
+        height: 112,
+      ),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
@@ -654,11 +673,12 @@ class _PickPersonPageState extends State<PickPersonPage> {
               style: heading(25, color: Palette.greenDeep),
             ),
             const SizedBox(height: 5),
-            Text(
-              t(gold ? 'usuallyBride' : 'usuallyGroom'),
-              textAlign: TextAlign.center,
-              style: heading(15, color: Palette.greenDark),
-            ),
+            if (widget.side != PersonSide.compareFirst)
+              Text(
+                t(gold ? 'usuallyBride' : 'usuallyGroom'),
+                textAlign: TextAlign.center,
+                style: heading(15, color: Palette.greenDark),
+              ),
           ],
         ),
       ),
