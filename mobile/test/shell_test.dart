@@ -15,6 +15,10 @@ void main() {
     );
     expect(isAppLink(Uri.parse('about:blank'), home), isTrue);
     expect(
+      isAppLink(Uri.parse('http://kundaliapi.zivantaai.com/'), home),
+      isFalse,
+    );
+    expect(
       isAppLink(
         Uri.parse(
           'https://kundali-milan.s3.ap-south-1.amazonaws.com/r.pdf?X-Amz=1',

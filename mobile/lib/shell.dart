@@ -44,7 +44,10 @@ Future<void> main() async {
 
 /// Links inside the app stay in the WebView; anything else (signed PDF links) opens outside it.
 bool isAppLink(Uri url, Uri home) =>
-    url.scheme == 'about' || (url.host == home.host && url.port == home.port);
+    url.toString() == 'about:blank' ||
+    (url.scheme == home.scheme &&
+        url.host == home.host &&
+        url.port == home.port);
 
 /// JavaScript that stores the native app's earlier guest session where the web app's
 /// SharedPreferences reads it: key 'flutter.kundli_handoff', value `jsonEncode(payloadJsonText)`,

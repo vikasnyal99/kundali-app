@@ -1,7 +1,22 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val uploadKey = Properties()
+val uploadKeyFile = rootProject.file("key.properties")
+if (uploadKeyFile.exists()) {
+    FileInputStream(uploadKeyFile).use { uploadKey.load(it) }
+}
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+    val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    if (required.any { uploadKey.getProperty(it).isNullOrBlank() }) {
+        throw GradleException("Release signing requires android/key.properties with storeFile, storePassword, keyAlias, and keyPassword")
+    }
 }
 
 android {
@@ -29,11 +44,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("upload") {
+            keyAlias = uploadKey.getProperty("keyAlias")
+            keyPassword = uploadKey.getProperty("keyPassword")
+            storeFile = uploadKey.getProperty("storeFile")?.let { file(it) }
+            storePassword = uploadKey.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 }

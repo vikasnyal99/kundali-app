@@ -20,26 +20,38 @@ from .schemas import PersonInput, MatchInput, ComparisonInput, LocaleInput
 from .places import search as search_places
 from . import summary as summaries
 
-app = FastAPI(title='KundliMilan', version='0.1.0')
+app = FastAPI(title='KundliMilan', version='0.1.0',
+              docs_url=None if settings.app_env == 'production' else '/docs',
+              redoc_url=None if settings.app_env == 'production' else '/redoc',
+              openapi_url=None if settings.app_env == 'production' else '/openapi.json')
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(','), allow_methods=['GET','POST','PATCH','DELETE'], allow_headers=['Authorization','Content-Type'])
 auth = HTTPBearer(auto_error=False)
 limits = defaultdict(deque)
 @app.middleware('http')
 async def guard(request: Request, call_next):
+    def secure(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000'
+        return response
     if int(request.headers.get('content-length','0') or 0) > 65536:
-        return JSONResponse({'error':{'code':'request_too_large','message':'Request exceeds limit'}},status_code=413)
+        return secure(JSONResponse({'error':{'code':'request_too_large','message':'Request exceeds limit'}},status_code=413))
     if not request.url.path.startswith(('/v1/','/health/')):
         # Web app files: revalidate on every load (ETag → 304), so a deploy reaches phones on their next open.
         response = await call_next(request)
         response.headers['Cache-Control'] = 'no-cache'
-        return response
+        return secure(response)
     key = (request.client.host if request.client else 'unknown', request.url.path == '/v1/guest-sessions')
     if len(limits) > 5000: limits.clear()  # bound memory under many distinct client addresses
     q = limits[key]; current = monotonic()
     while q and q[0] < current - 60: q.popleft()
-    if len(q) >= (10 if key[1] else 180): return JSONResponse({'error':{'code':'rate_limit','message':'Please try again shortly'}},status_code=429)
+    if len(q) >= (10 if key[1] else 180): return secure(JSONResponse({'error':{'code':'rate_limit','message':'Please try again shortly'}},status_code=429))
     q.append(current)
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers['Cache-Control'] = 'no-store'
+    return secure(response)
 @app.exception_handler(HTTPException)
 async def http_error(request, exc):
     return JSONResponse({'error':{'code':str(exc.detail),'message':str(exc.detail)}}, status_code=exc.status_code)

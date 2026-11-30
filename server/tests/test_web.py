@@ -17,7 +17,11 @@ def test_web_files_are_served_without_shadowing_the_api(client,web):
     assert js.status_code==200 and client.get('/main.dart.js',headers={'If-None-Match':js.headers['etag']}).status_code==304
     assert client.get('/health/live').json()=={'status':'ok'}
     assert client.post('/v1/guest-sessions').status_code==201
-    assert 'cache-control' not in client.get('/health/live').headers
+    assert client.get('/health/live').headers['cache-control']=='no-store'
+    assert page.headers['x-content-type-options']=='nosniff'
+    assert page.headers['x-frame-options']=='DENY'
+    assert page.headers['referrer-policy']=='no-referrer'
+    assert page.headers['strict-transport-security']=='max-age=31536000'
 
 def test_static_files_do_not_use_the_api_rate_limit(client,web):
     for _ in range(200): assert client.get('/main.dart.js').status_code==200
