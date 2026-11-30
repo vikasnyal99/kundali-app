@@ -25,7 +25,7 @@ finally:
 try:
     client.head_object(Bucket=settings.s3_bucket,Key=key)
 except ClientError as exc:
-    assert exc.response['Error']['ResponseMetadata']['HTTPStatusCode']==404
+    assert exc.response['ResponseMetadata']['HTTPStatusCode']==404
     print('Object deletion: PASS')
 else:
     raise AssertionError('Object remained after deletion')
