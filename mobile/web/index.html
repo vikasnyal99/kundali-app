@@ -51,6 +51,36 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>window.addEventListener('flutter-first-frame', function () { var b = document.getElementById('boot'); if (b) b.remove(); });</script>
+  <script>
+    // Flutter keeps the current app running in an open tab after a server deploy.
+    // Reload when the served app bundle changes so returning users see the update.
+    (function () {
+      var version;
+      var checking = false;
+      async function checkForUpdate() {
+        if (checking || document.hidden) return;
+        checking = true;
+        try {
+          var response = await fetch('main.dart.js', { method: 'HEAD', cache: 'no-store' });
+          if (!response.ok) return;
+          var current = response.headers.get('etag');
+          if (!current) return;
+          if (version && current !== version) {
+            window.location.reload();
+            return;
+          }
+          version = current;
+        } catch (_) {
+          // Keep the current screen usable when offline.
+        } finally {
+          checking = false;
+        }
+      }
+      checkForUpdate();
+      document.addEventListener('visibilitychange', checkForUpdate);
+      window.setInterval(checkForUpdate, 60000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
