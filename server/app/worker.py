@@ -5,6 +5,7 @@ import time
 from datetime import timedelta
 from sqlalchemy import select, delete, or_, and_
 from .db import Session, Job, Match, Report, now
+from .retention import purge_inactive
 from .config import settings
 from .services import calculate, store_report, s3, PermanentFailure
 from . import summary as summaries
@@ -70,10 +71,34 @@ def run_once():
     return True
 
 def purge_finished():
-    """Retention: drop finished job rows; failed rows are kept long enough for inspection."""
+    """Delete inactive guests, then old finished job rows."""
     with Session() as db:
+        while purge_inactive(db): pass
         db.execute(delete(Job).where(Job.status.in_(('done','failed')),Job.finished_at<now()-timedelta(days=settings.job_retention_days)))
         db.commit()
+
+def reconcile_report_objects():
+    """Queue removal of old S3 PDFs with no live report row.
+
+    A one-day grace period protects a PDF uploaded just before its DB commit.
+    This is safer than age-based S3 expiry, which would break active reports.
+    """
+    if not settings.s3_bucket: return 0
+    cutoff=now()-timedelta(days=1)
+    with Session() as db:
+        live=set(db.scalars(select(Report.object_key).where(Report.object_key.is_not(None))))
+        queued={j.payload.get('key') for j in db.scalars(select(Job).where(Job.kind=='delete_object',Job.status.in_(('pending','processing'))))}
+        count=0
+        pages=s3().get_paginator('list_objects_v2').paginate(Bucket=settings.s3_bucket,Prefix='reports/')
+        for page in pages:
+            for item in page.get('Contents',[]):
+                key=item['Key']
+                if key.endswith('.pdf') and key not in live and key not in queued and item['LastModified']<cutoff:
+                    db.add(Job(kind='delete_object',target_id='orphan',payload={'key':key}))
+                    queued.add(key); count+=1
+                    if count>=100:
+                        db.commit(); return count
+        db.commit(); return count
 
 def stop(*_):
     global stopping
@@ -83,8 +108,13 @@ def main():
     logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(name)s %(message)s')
     signal.signal(signal.SIGTERM,stop); signal.signal(signal.SIGINT,stop)
     last_purge=0.0
+    last_reconcile=0.0
     while not stopping:
-        if run_once(): continue
         if time.monotonic()-last_purge>3600: purge_finished(); last_purge=time.monotonic()
+        if time.monotonic()-last_reconcile>86400:
+            try: reconcile_report_objects()
+            except Exception: log.warning('report object reconciliation failed')
+            last_reconcile=time.monotonic()
+        if run_once(): continue
         time.sleep(settings.worker_poll_seconds)
 if __name__=='__main__': main()

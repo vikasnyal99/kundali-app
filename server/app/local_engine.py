@@ -70,7 +70,7 @@ def calculate_local(snapshot):
             chosen=[p.get('varna') or VARNA_NAMES[VARNA[m.sign]] for p,m in zip(people,moons)]
             ranks={name:rank for rank,name in VARNA_NAMES.items()}
             k['earned']=1.0 if ranks[chosen[0]] <= ranks[chosen[1]] else 0.0
-    warnings=['experimental_engine','independent_validation_pending']
+    warnings=[]
     if any(p.get('varna') for p in people): warnings.append('manual_varna_override')
     if any(p['time_accuracy']=='approximate' and boundary_distance(m.longitude)<APPROXIMATE_WINDOW_DEGREES for p,m in zip(people,moons)):
         warnings.append('moon_near_boundary_time_sensitive')
@@ -81,7 +81,7 @@ def calculate_local(snapshot):
     if any(moon_changes_that_day(p) for p in unknown): warnings.append('unknown_time_moon_changes_that_day')
     return {
         'score':{'earned':sum(k['earned'] for k in kootas),'possible':36,'kootas':kootas},
-        'calculation':{'engine':'vedic-calc + Swiss Ephemeris','version':VERSION,'ruleset':RULESET,'ayanamsa':'lahiri','house_system':'whole_sign','calculated_at':datetime.now(timezone.utc).isoformat(),'role_order':'person1=groom-side; person2=bride-side','varna_source':['manual' if p.get('varna') else 'moon_sign' for p in people],'validation':'experimental; independent domain review pending','ephemeris':'Swiss Ephemeris default data lookup; Moshier fallback permitted','birth_utc':[p['birth_utc'] for p in people]},
+        'calculation':{'engine':'vedic-calc + Swiss Ephemeris','version':VERSION,'ruleset':RULESET,'ayanamsa':'lahiri','house_system':'whole_sign','calculated_at':datetime.now(timezone.utc).isoformat(),'role_order':'person1=groom-side; person2=bride-side','varna_source':['manual' if p.get('varna') else 'moon_sign' for p in people],'validation':'owner-reported astrologer review','ephemeris':'Swiss Ephemeris default data lookup; Moshier fallback permitted','birth_utc':[p['birth_utc'] for p in people]},
         'warnings':warnings,'manglik':{'status':'unavailable'},
         'charts':[{'moon_longitude':m.longitude,'moon_sign':m.sign.name.lower(),'nakshatra':m.nakshatra_info.nakshatra.name.lower(),'pada':m.nakshatra_info.pada} for m in moons]
     }

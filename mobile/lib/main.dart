@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'common.dart';
 import 'matching.dart';
@@ -745,6 +746,23 @@ class _ShellState extends State<Shell> {
             Text(
               t('placesAttribution'),
               style: const TextStyle(fontSize: 12, color: Palette.muted),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse('https://kundaliapi.zivantaai.com/privacy'),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.privacy_tip_outlined),
+              label: Text(t('privacyPolicy')),
+            ),
+            TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse('https://github.com/vikasnyal99/kundali-app'),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.code),
+              label: Text(t('sourceCode')),
             ),
           ],
         ),

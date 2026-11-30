@@ -1,0 +1,21 @@
+"""Public bilingual privacy notice. Identity is configured at deployment, never invented."""
+from html import escape
+from .config import settings
+
+def page():
+    name = escape(settings.publisher_name)
+    email = escape(settings.privacy_contact_email)
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>KundliMilan Privacy Policy</title>
+<style>body{{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:auto;padding:24px;color:#173a2d;background:#faf7ef}}h1,h2{{line-height:1.3}}a{{color:#135f4a}}section{{margin:32px 0}}nav a{{margin-right:20px}}</style></head><body>
+<nav><a href="#english">English</a><a href="#hindi">हिन्दी</a></nav>
+<section id="english"><h1>KundliMilan Privacy Policy</h1><p>Effective 30 November 2026. Publisher: {name}. Contact: <a href="mailto:{email}">{email}</a>.</p>
+<h2>What we use</h2><p>We create a guest session and store the names and birth date, time, place, coordinates, timezone, optional gender and varna that you enter for people. We store generated chart facts, comparisons and PDF reports. Enter another person's details only with their permission. Our servers process your IP address to deliver and protect the service; infrastructure may keep limited technical logs.</p>
+<h2>Why and where</h2><p>We use these details to save profiles, calculate traditional Kundli matches and comparisons, create reports, and provide your export and deletion controls. Data and private reports are hosted on Amazon Web Services in India. PDF download links expire after five minutes. Birthplace suggestions come from a bundled GeoNames data file. We do not use the entered birth details for ads or analytics, and the current calculation and summary path does not send them to an AI service.</p>
+<h2>Retention and your choices</h2><p>The guest token expires 90 days after issue and renews when you open the app. We delete a guest's stored profiles, matches and report records after 120 days without a session renewal. Report files are queued for deletion at the same time. You can export your data or delete all data immediately in Settings. A deleted report file may remain in a protected backup for up to 30 days before that backup expires. Clearing app data or losing the device loses the guest token; there is currently no account recovery.</p>
+<h2>Contact</h2><p>For privacy questions or deletion assistance, email <a href="mailto:{email}">{email}</a>. We may update this notice when the service changes and will show the revised date here.</p></section>
+<section id="hindi" lang="hi"><h1>कुंडलीमिलान गोपनीयता नीति</h1><p>प्रभावी तारीख: 30 नवंबर 2026। प्रकाशक: {name}। संपर्क: <a href="mailto:{email}">{email}</a>।</p>
+<h2>हम कौन-सी जानकारी उपयोग करते हैं</h2><p>हम अतिथि सत्र बनाते हैं और आपके द्वारा दर्ज व्यक्तियों के नाम, जन्म तिथि, समय, स्थान, निर्देशांक, समय क्षेत्र तथा वैकल्पिक लिंग और वर्ण सहेजते हैं। गणना के तथ्य, तुलनाएँ और PDF रिपोर्ट भी सहेजी जाती हैं। किसी अन्य व्यक्ति का विवरण उसकी अनुमति से ही दर्ज करें। सेवा चलाने और सुरक्षित रखने के लिए सर्वर आपका IP पता उपयोग करते हैं; तकनीकी लॉग में यह सीमित समय के लिए रह सकता है।</p>
+<h2>उद्देश्य और भंडारण</h2><p>यह जानकारी प्रोफ़ाइल सहेजने, पारंपरिक कुंडली मिलान और तुलना करने, रिपोर्ट बनाने तथा डेटा निर्यात और हटाने की सुविधा देने के लिए उपयोग होती है। डेटा और निजी रिपोर्ट भारत में Amazon Web Services पर रखी जाती हैं। PDF डाउनलोड लिंक पाँच मिनट में समाप्त होता है। जन्मस्थान के सुझाव ऐप में शामिल GeoNames डेटा से आते हैं। जन्म विवरण विज्ञापन या विश्लेषण के लिए उपयोग नहीं होता और मौजूदा गणना तथा सारांश किसी AI सेवा को यह विवरण नहीं भेजते।</p>
+<h2>अवधि और आपके विकल्प</h2><p>अतिथि टोकन जारी होने के 90 दिन बाद समाप्त होता है और ऐप खोलने पर नया हो जाता है। 120 दिन तक सत्र न बढ़ाने पर प्रोफ़ाइल, मिलान और रिपोर्ट रिकॉर्ड हटा दिए जाते हैं; रिपोर्ट फ़ाइलें भी हटाने की कतार में जाती हैं। सेटिंग्स में आप डेटा निर्यात या तुरंत पूरा डेटा हटा सकते हैं। हटाई गई रिपोर्ट सुरक्षित बैकअप में अधिकतम 30 दिन तक रह सकती है। ऐप डेटा मिटाने या डिवाइस खोने पर अतिथि टोकन खो जाता है; अभी खाता वापस पाने की सुविधा नहीं है।</p>
+<h2>संपर्क</h2><p>गोपनीयता या डेटा हटाने में सहायता के लिए <a href="mailto:{email}">{email}</a> पर लिखें। सेवा बदलने पर यह नीति और इसकी तारीख अपडेट की जाएगी।</p></section></body></html>'''

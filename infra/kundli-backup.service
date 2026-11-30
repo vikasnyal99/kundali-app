@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up KundliMilan PostgreSQL to encrypted S3
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/kundali-app/infra/backup-db.sh

@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from time import monotonic
 import jwt
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +19,8 @@ from .db import User, Person, Match, Comparison, Report, Job, session, now
 from .schemas import PersonInput, MatchInput, ComparisonInput, LocaleInput
 from .places import search as search_places
 from . import summary as summaries
+from .retention import erase_guest
+from .privacy import page as privacy_page
 
 app = FastAPI(title='KundliMilan', version='0.1.0',
               docs_url=None if settings.app_env == 'production' else '/docs',
@@ -98,6 +100,11 @@ def create_match(db,owner,p1,p2):
     return m
 @app.get('/health/live')
 def live(): return {'status':'ok'}
+@app.get('/privacy', response_class=HTMLResponse)
+def privacy():
+    if not settings.publisher_name or not settings.privacy_contact_email:
+        raise HTTPException(503,'privacy_notice_unavailable')
+    return privacy_page()
 @app.get('/health/ready')
 def ready(db: DBSession = Depends(session)):
     db.execute(text('SELECT 1')); return {'status':'ok','calculation_available':settings.astrology_mode == 'local_experimental' or bool(settings.astrology_url)}
@@ -106,7 +113,8 @@ def issue(u): return {'token':jwt.encode({'sub':u.id,'exp':now()+timedelta(days=
 def guest(db: DBSession = Depends(session)):
     u = User(); db.add(u); db.commit(); return issue(u)
 @app.post('/v1/guest-sessions/refresh')
-def refresh(u=Depends(user)): return issue(u)
+def refresh(u=Depends(user),db:DBSession=Depends(session)):
+    u.last_active_at=now(); db.commit(); return issue(u)
 @app.get('/v1/me/settings')
 def get_settings(u=Depends(user)): return {'locale':u.locale}
 @app.patch('/v1/me/settings')
@@ -212,8 +220,7 @@ def export(u=Depends(user),db:DBSession=Depends(session)):
     return {'people':people(u,db),'matches':matches(u,db),'reports':reports(u,db),'locale':u.locale}
 @app.delete('/v1/me',status_code=204)
 def erase(u=Depends(user),db:DBSession=Depends(session)):
-    for p in list(db.scalars(select(Person).where(Person.owner_id==u.id))): invalidate(db,u.id,p.id); db.delete(p)
-    db.delete(u); db.commit()
+    erase_guest(db,u); db.commit()
 def mount_web(directory):
     """Serve the web app (Flutter web build, see infra/Dockerfile) at '/'; mounted last, so API routes win."""
     if directory and Path(directory,'index.html').is_file():

@@ -45,6 +45,12 @@ $COMPOSE up -d --wait kundli-db
 $COMPOSE run --rm --no-deps -e DATABASE_URL="postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@kundli-db:5432/${POSTGRES_DB}" kundli-api alembic upgrade head
 $COMPOSE up -d --wait
 
+# The timer's service executes this checkout's script, so upgrades take effect on next run.
+install -m 0644 infra/kundli-backup.service /etc/systemd/system/kundli-backup.service
+install -m 0644 infra/kundli-backup.timer /etc/systemd/system/kundli-backup.timer
+systemctl daemon-reload
+systemctl enable --now kundli-backup.timer
+
 if ! grep -qxF "$SITE {" "$CADDYFILE"; then
   backup="$CADDYFILE.bak.$(date +%Y%m%d%H%M%S)"
   cp -p "$CADDYFILE" "$backup"

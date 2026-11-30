@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     job_max_attempts: int = 3
     job_lease_minutes: int = 10
     job_retention_days: int = 14
+    guest_retention_days: int = 120
+    publisher_name: str = ''
+    privacy_contact_email: str = ''
     # Server-side encryption header for uploads; empty for S3-compatible stores without SSE support.
     s3_sse: str = 'AES256'
     def check(self):

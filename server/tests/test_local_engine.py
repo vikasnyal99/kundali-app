@@ -30,7 +30,7 @@ def test_eight_rows_bounds_and_total():
     assert facts['score']['possible']==36==sum(r['possible'] for r in rows)
     assert facts['score']['earned']==sum(r['earned'] for r in rows)
     assert validate_facts(facts,local_engine.VERSION,local_engine.RULESET)['manglik']=={'status':'unavailable'}
-    assert {'experimental_engine','independent_validation_pending'}<=set(facts['warnings'])
+    assert 'independent_validation_pending' not in facts['warnings']
     assert facts['calculation']['role_order'].startswith('person1=groom-side')
 
 def test_repeatable():

@@ -1,15 +1,13 @@
 # Shared-server deployment
 
-No Redis or Celery: one API process and one serial worker that polls the PostgreSQL `jobs` table, using the
-server's **existing** PostgreSQL, S3-compatible bucket and HTTPS reverse proxy. **Nothing in this repository has
-been deployed**, and these steps do not touch other applications. Do not run them on the shared server without
-explicit authorisation and concrete values.
+No Redis or Celery: one API process and one serial worker that polls the PostgreSQL `jobs` table, using a
+dedicated PostgreSQL container, a private S3 bucket and the host's HTTPS reverse proxy. The app is already
+deployed at `https://kundaliapi.zivantaai.com/`; follow the release-readiness audit before store submission.
 
 ## 0. Release gates (do not skip)
 
-- Astrology engine: licensing decision **and** domain-reviewed fixtures passing (`server/tests/fixtures/ashtakoota_reference.json`).
-  Until then keep `ASTROLOGY_MODE=disabled` (the app shows "not available", never a score). `ASTROLOGY_RELEASE_APPROVED=true` is not validation.
-- Android: release signing configured (currently the debug key), device acceptance in both languages.
+- Astrology engine: owner reports astrologer validation. Review the AGPL and Swiss Ephemeris obligations before store submission.
+- Android: dedicated upload signing is configured locally; device acceptance in both languages remains.
 - Storage: signed-URL and deletion checks against the real bucket (step 7).
 
 ## 1. Accounts and least privilege
@@ -38,8 +36,9 @@ bucket policy grants to `*`. Runtime credentials should be limited to the report
  "Resource":"arn:aws:s3:::BUCKET/reports/*"}]}
 ```
 
-Keep SSE enabled (`S3_SSE=AES256`, or the bucket's default encryption). Add a lifecycle rule as a backstop
-for orphaned objects, e.g. expire `reports/` objects after 180 days. Reports can be regenerated from stored facts.
+Keep SSE enabled (`S3_SSE=AES256`, or the bucket's default encryption). Do not age-expire live `reports/` objects:
+the worker's daily reconciliation detects orphaned PDFs and queues them for deletion. Apply the 30-day lifecycle
+rule in `infra/backup-lifecycle.json` only to `backups/postgres/`.
 Signed URLs use SigV4 and expire after `REPORT_PRESIGN_TTL_SECONDS` (default 300). Clients request a fresh one each time.
 
 ## 2. Configuration
@@ -112,9 +111,10 @@ limit above is the primary control. The in-process limiter is per process and re
 
 - **Logs:** the API runs without access logs; the worker logs only job IDs and reason codes. Docker log rotation is
   10 MB × 5 per container (set in compose). Never enable request-body logging at the proxy.
-- **Backups:** daily `pg_dump -Fc` of the `kundli` database to storage outside the host, kept for 14–30 days. Run a
-  restore test into a scratch database before launch, and periodically after.
-- **Retention:** finished job rows are purged after `JOB_RETENTION_DAYS` (default 14). Deleting a person or the account
+- **Backups:** the `kundli-backup.timer` runs daily `pg_dump -Fc` to SSE-encrypted S3. Apply the 30-day lifecycle
+  rule, then run `infra/restore-drill.sh` against the latest archive before launch and periodically after.
+- **Retention:** guests are purged after 120 days without a session renewal. Finished job rows are purged after
+  `JOB_RETENTION_DAYS` (default 14). Deleting a person or the account
   removes matches, reports and comparisons immediately and queues S3 deletion. Exports are generated on demand.
   Publish the privacy notice and retention periods before inviting users.
 - **Monitoring:** container health (`/health/ready`), CPU/RAM/disk, TLS expiry, and failed jobs:

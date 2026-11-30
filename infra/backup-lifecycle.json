@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "kundli-postgres-backups-30-days",
+      "Status": "Enabled",
+      "Filter": {"Prefix": "backups/postgres/"},
+      "Expiration": {"Days": 30}
+    }
+  ]
+}

@@ -12,6 +12,7 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     locale: Mapped[str] = mapped_column(default='en')
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_active_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 class Person(Base):
     __tablename__ = 'people'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)

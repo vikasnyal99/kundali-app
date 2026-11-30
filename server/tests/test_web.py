@@ -1,6 +1,7 @@
 """The web app is served at '/' next to the API and revalidated on every load."""
 import pytest
 from app import main
+from app.config import settings
 
 @pytest.fixture()
 def web(tmp_path):
@@ -30,3 +31,13 @@ def test_static_files_do_not_use_the_api_rate_limit(client,web):
 def test_no_web_dir_serves_api_only(client):
     main.mount_web(''); main.mount_web('/nonexistent')
     assert client.get('/').status_code==404
+
+def test_privacy_notice_requires_real_publisher_identity(client, monkeypatch):
+    assert client.get('/privacy').status_code == 503
+    monkeypatch.setattr(settings, 'publisher_name', 'Example Publisher')
+    monkeypatch.setattr(settings, 'privacy_contact_email', 'privacy@example.org')
+    response = client.get('/privacy')
+    assert response.status_code == 200
+    assert 'Example Publisher' in response.text
+    assert '120 days' in response.text and '120 दिन' in response.text
+    assert 'privacy@example.org' in response.text

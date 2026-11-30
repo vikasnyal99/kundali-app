@@ -39,6 +39,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
          && apt-get purge -y --auto-remove git gcc g++ libc6-dev && rm -rf /var/lib/apt/lists/*; fi \
     && useradd --uid 10001 --create-home app
 COPY server/app ./app
+COPY server/scripts ./scripts
 COPY server/migrations ./migrations
 COPY server/alembic.ini ./
 COPY --from=web /src/build/web ./web

@@ -37,7 +37,7 @@ def ready_report(database,client,h,match_id,key='reports/test.pdf'):
 def test_migration_matches_models_and_round_trips(database):
     with database.engine.connect() as c:
         assert compare_metadata(MigrationContext.configure(c,opts={'compare_type':True}),db.Base.metadata)==[]
-        assert c.scalar(text('select version_num from alembic_version'))=='001'
+        assert c.scalar(text('select version_num from alembic_version'))=='003'
     with database.engine.begin() as c:
         command.upgrade(alembic_config(c),'head')  # re-running is a no-op
         command.downgrade(alembic_config(c),'base')

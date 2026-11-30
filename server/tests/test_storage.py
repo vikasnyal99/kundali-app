@@ -60,7 +60,7 @@ def test_draft_to_calculation_to_report_to_download(database,client,bucket,monke
     m=client.post('/v1/matches',headers=a,json={'person1_id':p1,'person2_id':p2}).json(); drain()
     m=client.get(f"/v1/matches/{m['id']}",headers=a).json()
     assert m['status']=='ready' and len(m['facts']['score']['kootas'])==8
-    assert {'experimental_engine','approximate_birth_time'}<=set(m['facts']['warnings'])
+    assert 'approximate_birth_time' in m['facts']['warnings']
     r=client.post(f"/v1/matches/{m['id']}/reports",headers=a,json={'locale':'hi'}).json()
     assert client.post(f"/v1/reports/{r['id']}/download-url",headers=a).status_code==409  # not ready yet
     drain()
