@@ -4,10 +4,10 @@ Bilingual (English/Hindi) Vedic Kundli matching app: saved birth profiles, pair 
 multi-candidate comparison, and private PDF reports. Flutter (Android first, iOS-ready) + FastAPI +
 PostgreSQL + a single PostgreSQL-backed worker (**no Redis/Celery**) + private S3-compatible storage.
 
-> **Status: trial prototype, not production-ready.** Calculation is disabled by default. The optional local
-> engine is experimental (AGPL licence, rules not domain-validated, known upstream deviations); see
-> [docs/ENGINE_RESEARCH.md](docs/ENGINE_RESEARCH.md). No score is ever invented: without an engine the app
-> says "not available". Current status and open decisions are tracked in [summary.md](summary.md).
+> **Status: Android Play testing candidate, with store submission tasks remaining.** The live service runs at
+> `https://kundaliapi.vediho.com/`. The owner reports astrologer review of the calculations. The local engine
+> uses AGPL-licensed code; see [docs/ENGINE_RESEARCH.md](docs/ENGINE_RESEARCH.md) and
+> [docs/STORE_RELEASE_READINESS.md](docs/STORE_RELEASE_READINESS.md) for its limits and current release gates.
 
 ## Layout
 

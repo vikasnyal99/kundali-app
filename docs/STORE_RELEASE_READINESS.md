@@ -1,6 +1,6 @@
-# Store release readiness — 30 November 2026
+# Store release readiness — 25 December 2026
 
-Status: **not ready for Google Play or the Apple App Store**. This is a code and operations audit, not a legal opinion or store approval. The owner has confirmed an India-only launch, 120-day inactive guest retention, and that an astrologer reviewed the calculations, including the manual Varna input.
+Status: **Android testing bundle built; Play listing and production release not yet ready**. This is a code and operations audit, not a legal opinion or store approval. The owner has confirmed an India-only launch, 120-day inactive guest retention, and that an astrologer reviewed the calculations, including the manual Varna input.
 
 ## Verified
 
@@ -9,12 +9,14 @@ Status: **not ready for Google Play or the Apple App Store**. This is a code and
 - Live HTTPS API is healthy. The S3 report bucket has all four public-access blocks enabled and default AES256 encryption. The `backups/postgres/` prefix now has a verified 30-day lifecycle rule. A live encrypted backup was uploaded on 30 November and restored into a temporary database successfully. Real S3 private upload, signed-URL expiry and deletion checks passed.
 - Birth records and reports are scoped by the guest owner's token; input schemas bound lengths and allowed values. The app supports in-app data export and deletion. The current summary implementation is deterministic and does not call OpenAI.
 - Security hardening in this audit: same-scheme and same-host navigation in the Android WebView; `no-store` for API responses; `nosniff`, frame denial, no-referrer, HSTS and permission restrictions; production API docs disabled. The headers and `/docs` 404 were verified on the live HTTPS site after deployment. A new upload-signed AAB was built, though it remains unsubmitted.
+- On 25 December, `kundaliapi.vediho.com` became the Android shell's default URL and the in-app privacy link. Commit `4071d2f` was deployed on the EC2 host. The API and worker are healthy, migration `003` is at head, and the backup timer is active. A live disposable guest completed matching, comparison, PDF, export and deletion; the deleted report URL returned 404. The real S3 private upload, encryption, signed-URL expiry and deletion check passed after deployment.
+- A new signed AAB was built from `lib/shell.dart` on 25 December: package `app.kundlimilan.kundli_milan`, version code 1, target API 36, 49.5 MB. It contains the Vedihope URL. SHA-256: `dcc34a9c2e700dadab7802738f6c3365b9a42f93c1500672e037314b6663cd4a`. Local backend: 66 passed, 7 skipped. Flutter analysis and all 17 tests passed.
 
 ## Release blockers
 
-1. **Privacy notice and identity.** A bilingual `/privacy` page and in-app link are implemented. The publisher is Vedihope; a public privacy contact email is still required. Deploy the page at `https://kundaliapi.vediho.com/privacy`, verify it, then fill in Google Play Data safety and Apple App Privacy from the verified data map. [Play user-data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Apple App Review Guidelines §5.1.1](https://developer.apple.com/app-store/review/guidelines/).
-2. **Guest-data retention and recovery.** Migration 003 records session renewal; the worker deletes guest records 120 days after the last renewal and queues report deletion. Explicit deletion uses the same cleanup path. Tests pass on SQLite and disposable PostgreSQL. A lost token still cannot be recovered; the 120-day purge bounds server retention. Live migration and cleanup remain to be verified.
-3. **Backups and object lifecycle.** A daily encrypted `pg_dump` timer is enabled on the live host; a 30-day S3 backup lifecycle rule and restore drill passed. The new report-object reconciliation code still needs the app deployment. Age-based expiration of live report PDFs would break active users, so the worker reconciles orphaned objects instead. Real S3 signed-URL expiry and deletion passed.
+1. **Privacy notice and identity.** The publisher is Vedihope; a public privacy contact email is still required. `/privacy` currently returns 503 by design until that address is configured. Publish and verify the page, then fill in Google Play Data safety and Apple App Privacy from the verified data map. [Play user-data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Apple App Review Guidelines §5.1.1](https://developer.apple.com/app-store/review/guidelines/).
+2. **Guest-data retention and recovery.** Migration 003 and the worker are deployed. The worker deletes guest records 120 days after the last renewal and queues report deletion. Explicit deletion passed in the live smoke test; a full 120-day passage cannot be observed yet. A lost token still cannot be recovered.
+3. **Backups and object lifecycle.** The daily encrypted `pg_dump` timer is active; a 30-day S3 backup lifecycle rule and restore drill passed. Report-object reconciliation is deployed in the worker. The post-deploy private S3 checks passed.
 4. **Android signing.** A dedicated RSA upload key was generated in ignored local files, backed up and verified in AWS Secrets Manager (`kundlimilan/android-upload-key`). A release AAB was built and verified with its upload certificate. Select/confirm the final application ID before Play Console registration. Play App Signing is required for a new Play app. Earlier manually installed debug-signed APKs will not upgrade in place to the new store build. [Android signing guide](https://developer.android.com/studio/publish/app-signing).
 5. **Astrology reliability and licensing.** The owner reports validation by a practising astrologer, including resolution of Varna by asking the user. New results no longer claim independent validation is pending. `vedic-calc` is AGPL; the upstream licence text and an in-app source link were added. Keep the deployed source public and review the combined work's licence obligations and Swiss Ephemeris terms before store submission. Reference fixtures are still unavailable; this is no longer treated as a request for an API certificate. [GNU AGPL](https://www.gnu.org/licenses/agpl-3.0.en.html).
 6. **iOS release.** No iOS archive, TestFlight run, or device acceptance was verified. Build and sign on a Mac with Xcode 26 or newer and the iOS 26 SDK; verify the app's actual iOS entry point (`main.dart` is the default), bundle ID, screenshots, privacy manifest and purchase-free guest flow. If the WebView shell is used for iOS instead, Apple's minimum-functionality rule 4.2 is a particular review risk. [Apple minimum SDK requirements](https://developer.apple.com/news/upcoming-requirements/?id=02032026a), [App Review Guidelines §4.2](https://developer.apple.com/app-store/review/guidelines/).
@@ -22,10 +24,9 @@ Status: **not ready for Google Play or the Apple App Store**. This is a code and
 
 ## Tests still needed before submission
 
-- Re-run the production storage verification script after the app deployment; the pre-deployment live check passed.
 - Optional astrologer-reviewed reference cases, if supplied later; no certificate is required for this release decision.
 - Android and iOS device acceptance: install, onboarding, both languages, person creation, comparison, report PDF, export, delete, offline/retry, background/return, accessibility and large text.
-- Inspect final AAB certificate, package ID, version code, Play pre-launch report, and an Xcode 26/TestFlight archive. The current AAB is only a build proof.
+- Play pre-launch report and an Xcode 26/TestFlight archive. The current AAB is intended for Play testing, not an approved production release.
 
 ## Data map for store forms (verify before submitting)
 
