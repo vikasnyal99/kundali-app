@@ -750,7 +750,7 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 12),
             TextButton.icon(
               onPressed: () => launchUrl(
-                Uri.parse('https://kundaliapi.zivantaai.com/privacy'),
+                Uri.parse('https://kundaliapi.vediho.com/privacy'),
                 mode: LaunchMode.externalApplication,
               ),
               icon: const Icon(Icons.privacy_tip_outlined),

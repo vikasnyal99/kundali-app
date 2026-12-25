@@ -2,7 +2,7 @@
 
 No Redis or Celery: one API process and one serial worker that polls the PostgreSQL `jobs` table, using a
 dedicated PostgreSQL container, a private S3 bucket and the host's HTTPS reverse proxy. The app is already
-deployed at `https://kundaliapi.zivantaai.com/`; follow the release-readiness audit before store submission.
+deployed at `https://kundaliapi.vediho.com/`; follow the release-readiness audit before store submission.
 
 ## 0. Release gates (do not skip)
 
@@ -143,7 +143,7 @@ Session Manager.
 
 ```bash
 sudo git clone https://github.com/vikasnyal99/kundali-app.git /opt/kundali-app
-cd /opt/kundali-app && sudo SITE=kundaliapi.zivantaai.com bash infra/server-deploy.sh
+cd /opt/kundali-app && sudo SITE=kundaliapi.vediho.com bash infra/server-deploy.sh
 ```
 
 `infra/server-deploy.sh` generates `.env` and `.env.db` once (mode 600, never printed), builds the image with the engine,
@@ -157,11 +157,11 @@ Release decision recorded 2026-10-29: the owner chose to launch with `ASTROLOGY_
 results keep the `experimental_engine` / `independent_validation_pending` labels. The engine is AGPL-3.0, so the
 service's source must stay available to its users.
 
-Hostname (2026-10-30): `kundaliapi.zivantaai.com` has an A record at Hostinger (TTL 60) → 65.1.226.15. Each `SITE`
+Current hostname (verified 2026-12-25): `kundaliapi.vediho.com` serves the app over HTTPS. Each `SITE`
 gets its own Caddyfile block once; a hostname gets a Let's Encrypt certificate automatically (ports 80/443 must stay
 open), and the older `http://65.1.226.15` block is kept so earlier debug builds keep working. The app's default
-`API_BASE_URL` is `https://kundaliapi.zivantaai.com`. A Pulse redeploy that replaces the Caddyfile removes the blocks;
-re-run the deploy script once per site (`SITE=kundaliapi.zivantaai.com`, and `SITE=http://65.1.226.15` while old
+`API_BASE_URL` is `https://kundaliapi.vediho.com`. A Pulse redeploy that replaces the Caddyfile removes the blocks;
+re-run the deploy script once per site (`SITE=kundaliapi.vediho.com`, and `SITE=http://65.1.226.15` while old
 builds are in use).
 Caddy's read-only Caddyfile mount on this host was found pointing at an older copy of the file, so the script
 validates and reloads by piping the host file over stdin (`caddy reload --config /dev/stdin`). A plain

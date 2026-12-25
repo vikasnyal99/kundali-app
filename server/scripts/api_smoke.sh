@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end API check with curl + jq. Creates a throwaway guest, exercises every endpoint, then deletes it.
-#   bash server/scripts/api_smoke.sh                      # default https://kundaliapi.zivantaai.com
+#   bash server/scripts/api_smoke.sh                      # default https://kundaliapi.vediho.com
 #   API=https://your-host bash server/scripts/api_smoke.sh
 set -euo pipefail
-API=${API:-https://kundaliapi.zivantaai.com}
+API=${API:-https://kundaliapi.vediho.com}
 J='Content-Type: application/json'
 step(){ printf '\n== %s\n' "$*"; }
 wait_for(){  # wait_for <path> <jq filter that is true when done>

@@ -78,7 +78,7 @@ cd mobile && flutter pub get
 flutter build web --release -t lib/main.dart                 # → mobile/build/web
 cd ../server && WEB_DIR=../mobile/build/web ASTROLOGY_MODE=local_experimental \
   ../.venv/bin/uvicorn app.main:app --port 8100              # open http://localhost:8100 (API under /v1)
-# Shell APK (rarely rebuilt). Default APP_URL is https://kundaliapi.zivantaai.com/
+# Shell APK (rarely rebuilt). Default APP_URL is https://kundaliapi.vediho.com/
 cd ../mobile && flutter build apk --release --split-per-abi -t lib/shell.dart
 flutter run -t lib/shell.dart --dart-define=APP_URL=http://10.0.2.2:8100/   # emulator → local server (debug allows HTTP)
 ```

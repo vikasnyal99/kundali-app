@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or update KundliMilan on the shared EC2 host. Run as root from the checkout:
-#   sudo SITE=kundaliapi.zivantaai.com bash infra/server-deploy.sh
+#   sudo SITE=kundaliapi.vediho.com bash infra/server-deploy.sh
 # SITE is a Caddy site address: a hostname gets automatic HTTPS (Let's Encrypt), http://IP stays plain HTTP.
 # Each SITE gets its own block once; earlier sites (e.g. http://65.1.226.15 for old app builds) are kept. Secrets are generated
 # once into .env (API/worker) and .env.db (database), both mode 600, and are never printed.
@@ -10,7 +10,7 @@ COMPOSE="docker compose -f infra/compose.server.yml"
 EDGE_NETWORK=${EDGE_NETWORK:-monitoring-service_default}
 CADDY=${CADDY_CONTAINER:-monitoring-service-caddy-1}
 CADDYFILE=${CADDYFILE:-/opt/pulse/infrastructure/docker-compose/Caddyfile}
-SITE=${SITE:?set SITE, e.g. SITE=kundaliapi.zivantaai.com}
+SITE=${SITE:?set SITE, e.g. SITE=kundaliapi.vediho.com}
 
 umask 077
 if [ ! -f .env.db ]; then

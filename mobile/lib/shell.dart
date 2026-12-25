@@ -13,7 +13,7 @@ import 'theme.dart';
 /// Build: flutter build apk --release -t lib/shell.dart
 const appUrl = String.fromEnvironment(
   'APP_URL',
-  defaultValue: 'https://kundaliapi.zivantaai.com/',
+  defaultValue: 'https://kundaliapi.vediho.com/',
 );
 // Same palette as the web app (theme.dart), so the hand-over from splash to app is seamless.
 const cream = Palette.background, maroon = Palette.green;

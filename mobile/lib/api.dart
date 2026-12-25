@@ -19,7 +19,7 @@ class Api {
       ? configuredBase
       : kIsWeb
       ? Uri.base.origin
-      : 'https://kundaliapi.zivantaai.com';
+      : 'https://kundaliapi.vediho.com';
   Api({http.Client? client, String? base})
     : client = client ?? http.Client(),
       base = base ?? defaultBase;

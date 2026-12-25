@@ -6,16 +6,16 @@ import 'package:kundli_milan/theme.dart';
 
 void main() {
   Motion.ambient = false;
-  final home = Uri.parse('https://kundaliapi.zivantaai.com/');
+  final home = Uri.parse('https://kundaliapi.vediho.com/');
 
   test('app pages stay in the WebView; signed PDF links leave it', () {
     expect(
-      isAppLink(Uri.parse('https://kundaliapi.zivantaai.com/#/'), home),
+      isAppLink(Uri.parse('https://kundaliapi.vediho.com/#/'), home),
       isTrue,
     );
     expect(isAppLink(Uri.parse('about:blank'), home), isTrue);
     expect(
-      isAppLink(Uri.parse('http://kundaliapi.zivantaai.com/'), home),
+      isAppLink(Uri.parse('http://kundaliapi.vediho.com/'), home),
       isFalse,
     );
     expect(
