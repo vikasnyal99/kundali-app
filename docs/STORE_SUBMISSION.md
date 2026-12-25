@@ -4,7 +4,7 @@ Use this document after the public privacy page is live and the final bundle IDs
 
 ## Public URLs
 
-- Privacy policy: `https://kundaliapi.vediho.com/privacy` (requires the Vedihope privacy contact email).
+- Privacy policy: `https://kundaliapi.vediho.com/privacy` (publisher: Vediho; privacy contact: `contact@vediho.com`).
 - Support: use the publisher's verified contact address from the policy. Add a stable support page or URL in App Store Connect.
 - Source and open-source notices: `https://github.com/vikasnyal99/kundali-app` and `docs/OPEN_SOURCE_NOTICES.md`.
 

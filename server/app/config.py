@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     job_lease_minutes: int = 10
     job_retention_days: int = 14
     guest_retention_days: int = 120
-    publisher_name: str = 'Vedihope'
+    publisher_name: str = 'Vediho'
     privacy_contact_email: str = ''
     # Server-side encryption header for uploads; empty for S3-compatible stores without SSE support.
     s3_sse: str = 'AES256'
