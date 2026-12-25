@@ -51,7 +51,19 @@ install -m 0644 infra/kundli-backup.timer /etc/systemd/system/kundli-backup.time
 systemctl daemon-reload
 systemctl enable --now kundli-backup.timer
 
-if ! grep -qxF "$SITE {" "$CADDYFILE"; then
+# A Caddy site block may list several comma-separated hostnames. Avoid adding a
+# second block for a hostname that already routes to this service.
+if ! awk -v site="$SITE" '
+  /^[[:space:]]*#/ { next }
+  index($0, "{") {
+    count = split(substr($0, 1, index($0, "{") - 1), hosts, ",")
+    for (i = 1; i <= count; i++) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", hosts[i])
+      if (hosts[i] == site || hosts[i] == "https://" site) found = 1
+    }
+  }
+  END { exit !found }
+' "$CADDYFILE"; then
   backup="$CADDYFILE.bak.$(date +%Y%m%d%H%M%S)"
   cp -p "$CADDYFILE" "$backup"
   cat >> "$CADDYFILE" <<EOF
